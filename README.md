@@ -28,7 +28,7 @@ DOL published a final rule on December 11, 2026 (Federal Register document 2026-
 How the prediction is worked out:
 
 - Today Level 1 is the average of the bottom third of an area's OEWS wages and Level 4 the average of the top two-thirds, with Levels 2 and 3 as even steps between them.
-- For each wage area and occupation, the page fits a log-normal wage curve that reproduces today's Level 1 and Level 4, then reads the new Level 1 at the 34th percentile and the new Level 4 at the 88th. Levels 2 and 3 stay even steps between them.
+- For each wage area and occupation, the page fits a log-normal wage curve that reproduces today's Level 1 and Level 4, then reads the new Level 1 at the 34th percentile and the new Level 4 at the 88th. Levels 2 and 3 stay even dollar steps between them, the formula in INA 212(p)(4), which also matches DOL's illustrative figures. DOL labels them about the 52nd and 70th percentiles; if OFLC reads them straight off those percentiles, they would come out about 7 to 9% lower.
 - States, counties and metros are rebuilt from those wage areas.
 - Applied to DOL's own illustrative averages, the method lands within about 4% of DOL's published new figures.
 
