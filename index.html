@@ -145,10 +145,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 <h2 style="font-size:22px;margin-top:8px">How the prediction is worked out</h2>
 <ul>
 <li>Today DOL sets Level 1 as the average of the bottom third of an area's OEWS wages (about the 17th percentile) and Level 4 as the average of the top two-thirds (about the 67th). Levels 2 and 3 are even steps between them.</li>
-<li>For each wage area and occupation, this page fits a log-normal wage curve that reproduces today's Level 1 and Level 4 exactly, then reads the new Level 1 at the 34th percentile and the new Level 4 at the 88th. Levels 2 and 3 stay even dollar steps between them. That is the formula in the statute, INA 212(p)(4): divide the gap between the two levels by 3, add it to the lower one and subtract it from the higher one. It also matches DOL's own illustrative figures.</li>
-<li>DOL labels the new Levels 2 and 3 as about the 52nd and 70th percentiles. If OFLC instead reads them straight off those percentiles, they would come out lower than shown here: about 7% lower at Level 2 and 9% lower at Level 3 on DOL's averages. Levels 1 and 4 are not affected by this.</li>
+<li>For each wage area and occupation, this page fits a log-normal wage curve that reproduces today's Level 1 and Level 4 exactly, then reads all four new levels off that curve at the percentiles DOL gives: the 34th, 52nd, 70th and 88th.</li>
+<li>The statute's formula for the middle levels, INA 212(p)(4), would instead split the gap between Level 1 and Level 4 into even dollar steps. That gives higher Levels 2 and 3: about 8% higher at Level 2 and 9% higher at Level 3 on DOL's averages. Levels 1 and 4 are the same either way.</li>
 <li>State, county and metro figures are then rebuilt from those wage areas the same way as the current view.</li>
-<li>Check against DOL: applied to the illustrative averages from DOL's regulatory analysis (Level 1 $73,279 and Level 4 $144,202 today), the method gives $94K, $122K, $150K and $178K. DOL's own figures are $97,746, $123,212, $147,333 and $175,464, so the estimate runs about 4% low at Level 1 and about 2% high at Level 4.</li>
+<li>Check against DOL: applied to the illustrative averages from DOL's regulatory analysis (Level 1 $73,279 and Level 4 $144,202 today), the method gives $94K, $113K, $137K and $178K. DOL's own figures are $97,746, $123,212, $147,333 and $175,464. So the estimate runs about 4% low at Level 1, about 8% and 7% low at Levels 2 and 3, and about 2% high at Level 4. DOL's middle figures sit close to even dollar steps.</li>
 <li>DOL estimates the average certified wage rises by about $14,000 a year, and says about 22.5% of certified positions already pay above the new levels.</li>
 </ul>
 <h2 style="font-size:22px;margin-top:8px">Limits</h2>
@@ -206,16 +206,16 @@ const MT=Object.entries(D.M).map(([n,v])=>({n,v:Object.fromEntries(v.split('|').
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=v=>'$'+v+'K';
 let occ='15-1252',lvl=1,sel='WA',cmp=['WA','CA','TX','NY','MA'],view='cur';
-// Predicted Feb 2027 levels (DOL final rule 2026-25225): new L1 = 34th pct, new L4 = 88th pct of a
+// Predicted Feb 2027 levels (DOL final rule 2026-25225): new L1-L4 = 34th, 52nd, 70th, 88th pct of a
 // log-normal fitted so that today's L1 = mean of bottom third and L4 = mean of top two-thirds.
 const icdf=p=>{const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771543,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;let q,r;
   if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)};
-const Z3=icdf(1/3),ZN1=icdf(.34),ZN4=icdf(.88);
+const Z3=icdf(1/3),ZN=[.34,.52,.70,.88].map(icdf);
 const pred27=(a1,a4)=>{if(!(a1>0)||!(a4>0))return null;if(a4<=a1)return [a1,a1,a1,a1];
-  const F=1/(1+2*a4/a1),sg=Z3-icdf(F),mu=Math.log(a1/(3*F))-sg*sg/2,n1=Math.exp(mu+sg*ZN1),n4=Math.exp(mu+sg*ZN4);
-  return [0,1,2,3].map(i=>n1+(n4-n1)*i/3)};
+  const F=1/(1+2*a4/a1),sg=Z3-icdf(F),mu=Math.log(a1/(3*F))-sg*sg/2;
+  return ZN.map(z=>Math.exp(mu+sg*z))};
 try{const s=JSON.parse(localStorage.getItem('pw-state')||'{}');if(OCC[s.occ])occ=s.occ;if(s.lvl>=0&&s.lvl<4)lvl=s.lvl;if(ST[s.sel])sel=s.sel;if(Array.isArray(s.cmp))cmp=s.cmp.filter(x=>typeof x==='string'&&ST[x.split(':')[0]]);if(s.view==='p27')view='p27'}catch(e){}
 const save=()=>{try{localStorage.setItem('pw-state',JSON.stringify({occ,lvl,sel,cmp,view}))}catch(e){}};
 const occSel=document.getElementById('occ');
@@ -323,7 +323,7 @@ const renderRule=()=>{
   const oi=D.occs.indexOf(occ),sum=[0,0,0,0],dl=[0,0,0,0];let n=0;
   if(CT)CT.A.forEach((a,ai)=>{const p=a.split(';')[oi];if(!p||!A27[ai]||!A27[ai][oi])return;const [x,y]=p.split(',').map(Number);if(!(x>0)||y<=x)return;n++;
     A27[ai][oi].forEach((v,i)=>{const c=x+(y-x)*i/3;sum[i]+=v/c-1;dl[i]+=v-c})});
-  const was=['about 17th','about 34th','about 50th','about 67th'],now=['34th','about 52nd','about 70th','88th'],t=['Entry','Qualified','Experienced','Fully competent'];
+  const was=['about 17th','about 34th','about 50th','about 67th'],now=['34th','52nd','70th','88th'],t=['Entry','Qualified','Experienced','Fully competent'];
   document.getElementById('rocc').textContent=`Predicted change, ${OCC[occ]}`;
   document.querySelector('#rtab tbody').innerHTML=[0,1,2,3].map(i=>`<tr><td>Level ${i+1} · ${t[i]}</td><td>${was[i]}</td><td>${now[i]}</td><td>${n?`+${Math.round(sum[i]/n*100)}% (about +${K(Math.round(dl[i]/n))})`:'n/a'}</td></tr>`).join('');
 };

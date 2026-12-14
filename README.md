@@ -21,18 +21,19 @@ DOL published a final rule on December 11, 2026 (Federal Register document 2026-
 | Level | Today | From Feb 9, 2027 |
 |---|---|---|
 | Level 1 · Entry | about 17th percentile | 34th |
-| Level 2 · Qualified | about 34th | about 52nd |
-| Level 3 · Experienced | about 50th | about 70th |
+| Level 2 · Qualified | about 34th | 52nd |
+| Level 3 · Experienced | about 50th | 70th |
 | Level 4 · Fully competent | about 67th | 88th |
 
 How the prediction is worked out:
 
 - Today Level 1 is the average of the bottom third of an area's OEWS wages and Level 4 the average of the top two-thirds, with Levels 2 and 3 as even steps between them.
-- For each wage area and occupation, the page fits a log-normal wage curve that reproduces today's Level 1 and Level 4, then reads the new Level 1 at the 34th percentile and the new Level 4 at the 88th. Levels 2 and 3 stay even dollar steps between them, the formula in INA 212(p)(4), which also matches DOL's illustrative figures. DOL labels them about the 52nd and 70th percentiles; if OFLC reads them straight off those percentiles, they would come out about 7 to 9% lower.
+- For each wage area and occupation, the page fits a log-normal wage curve that reproduces today's Level 1 and Level 4, then reads all four new levels off it at the 34th, 52nd, 70th and 88th percentiles.
+- The statute's even-step formula for the middle levels (INA 212(p)(4)) would give Levels 2 and 3 about 8 to 9% higher. Levels 1 and 4 are the same either way.
 - States, counties and metros are rebuilt from those wage areas.
-- Applied to DOL's own illustrative averages, the method lands within about 4% of DOL's published new figures.
+- Applied to DOL's own illustrative averages, the method lands within about 4% of DOL's new figures at Levels 1 and 4, and about 7 to 8% below them at Levels 2 and 3.
 
-Across the occupations here, the predicted levels are about 21% higher on average (Level 1 about +23%, Level 4 about +19%).
+Across the occupations here, the predicted levels are about 17% higher on average: Level 1 about +23%, Level 2 about +15%, Level 3 about +12% and Level 4 about +19%.
 
 These are estimates. OFLC has not published official tables under the new rule, new OEWS data from July 2027 will move every figure, and the rule could still be challenged in court. The page's "What changes in February 2027" section lists the sources with their dates.
 
