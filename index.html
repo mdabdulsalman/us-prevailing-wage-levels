@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prevailing wage levels across the US</title>
-<meta name="description" content="An interactive US map of DOL OFLC prevailing wage levels (Level 1 to Level 4) for ten professional and engineering occupations, by state, for the July 2026 to June 2027 wage year. Pick an occupation and a wage level to recolor the map, tap a state to see its full Level 1 to 4 range, pick several states or individual counties to compare in a table and range chart, and compare 26 major metro areas side by side. Like an H-1B or PERM prevailing wage lookup turned into a choropleth and range chart.">
+<meta name="description" content="An interactive US map of DOL OFLC prevailing wage levels (Level 1 to Level 4) for ten professional and engineering occupations, by state, for the July 2026 to June 2027 wage year. Pick an occupation and a wage level to recolor the map, tap a state to see its full Level 1 to 4 range, pick several states or individual counties to compare in a table and range chart, and compare 26 major metro areas side by side, and switch to predicted levels under the DOL rule that takes effect February 9, 2027. Like an H-1B or PERM prevailing wage lookup turned into a choropleth and range chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a sports-federation style data report — clear, confident, numbers first.
@@ -36,14 +36,20 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .kpi{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 16px}
 .kpi b{display:block;font:700 clamp(24px,3vw,32px) Outfit,sans-serif;white-space:nowrap}
 .kpi span{font-size:14px;color:var(--mute)}
+.kpi.up b{color:light-dark(#b34700,#ffa463)}
+.est{margin:18px 0 0;max-width:80ch;font-size:15px;background:var(--bg);color:var(--ink);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px}
+.est a{color:inherit}
+.dlt{display:block;font-size:12px;font-weight:600;color:light-dark(#b34700,#ffa463)}
 </style>
 <header class="band top"><div class="wrap">
 <h1 id="finding">Prevailing wages by state</h1>
-<p class="sub">DOL Office of Foreign Labor Certification prevailing wage levels, July 2026 – June 2027 wage year. Annual pay at each of the four skill levels used for H-1B, PERM and other labor certifications.</p>
+<p class="sub">DOL Office of Foreign Labor Certification prevailing wage levels, July 2026 – June 2027 wage year. Annual pay at each of the four skill levels used for H-1B, PERM and other labor certifications. Switch to <b>Predicted Feb 2027</b> to see the levels under DOL's new rule.</p>
 <div class="ctl">
 <div><label for="occ">Occupation</label><select id="occ"></select></div>
 <div><label id="lvlab">Wage level</label><div class="seg" id="lvl" role="group" aria-labelledby="lvlab"></div></div>
+<div><label id="vwlab">Wage levels</label><div class="seg" id="vw" role="group" aria-labelledby="vwlab"><button type="button" data-v="cur">Current</button><button type="button" data-v="p27">Predicted Feb 2027</button></div></div>
 </div>
+<p class="est" id="est" hidden><b>Estimate.</b> DOL's final rule raises every wage level for filings made on or after February 9, 2027. These figures apply the new percentiles to today's OEWS data; OFLC has not published official tables yet. <a href="#rule">How this was worked out</a>.</p>
 <div class="kpis" id="kpis"></div>
 </div></header>
 
@@ -61,7 +67,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .panel .meta{color:var(--mute);font-size:14px;margin:4px 0 16px}
 .ladder{display:grid;gap:14px}
 .rung .lab{display:flex;justify-content:space-between;font-size:14px;gap:8px}
-.rung .lab b{font-family:Outfit,sans-serif;font-size:18px;white-space:nowrap}
+.rung .lab b{font-family:Outfit,sans-serif;font-size:18px;white-space:nowrap;text-align:right}
 .track{position:relative;height:12px;background:var(--line);border-radius:6px;margin-top:6px}
 .track .r{position:absolute;top:0;bottom:0;background:var(--sky);border-radius:6px;opacity:.55}
 .track .m{position:absolute;top:-3px;width:4px;height:18px;margin-left:-2px;background:var(--ink);border-radius:2px}
@@ -126,6 +132,43 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 </div></section>
 
 <style>
+.rule h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+.rule p,.rule li{max-width:80ch}.rule p{margin:8px 0 14px}
+.rule .ctab{max-width:760px}
+.rule ul{padding-left:1.2em}.rule li{margin:6px 0}
+.rule a{color:inherit}
+</style>
+<section class="band rule" id="rule"><div class="wrap">
+<h2>What changes in February 2027</h2>
+<p>The Department of Labor published a final rule on December 11, 2026 that raises the OEWS percentile behind each prevailing wage level. It takes effect on <b>February 9, 2027</b> for prevailing wage requests and LCAs filed on or after that date, with no phase-in. Approved PWDs, LCAs and PERM applications are not reopened. It covers H-1B, H-1B1, E-3 and PERM.</p>
+<div class="scroll"><table class="ctab" id="rtab"><thead><tr><th>Level</th><th>Percentile now</th><th>From Feb 9, 2027</th><th id="rocc">Average change here</th></tr></thead><tbody></tbody></table></div>
+<h2 style="font-size:22px;margin-top:8px">How the prediction is worked out</h2>
+<ul>
+<li>Today DOL sets Level 1 as the average of the bottom third of an area's OEWS wages (about the 17th percentile) and Level 4 as the average of the top two-thirds (about the 67th). Levels 2 and 3 are even steps between them.</li>
+<li>For each wage area and occupation, this page fits a log-normal wage curve that reproduces today's Level 1 and Level 4 exactly, then reads the new Level 1 at the 34th percentile and the new Level 4 at the 88th. Levels 2 and 3 stay even steps between them, which puts them near the 52nd and 70th percentiles.</li>
+<li>State, county and metro figures are then rebuilt from those wage areas the same way as the current view.</li>
+<li>Check against DOL: applied to the illustrative averages from DOL's regulatory analysis (Level 1 $73,279 and Level 4 $144,202 today), the method gives $94K, $122K, $150K and $178K. DOL's own figures are $97,746, $123,212, $147,333 and $175,464, so the estimate runs about 4% low at Level 1 and about 2% high at Level 4.</li>
+<li>DOL estimates the average certified wage rises by about $14,000 a year, and says about 22.5% of certified positions already pay above the new levels.</li>
+</ul>
+<h2 style="font-size:22px;margin-top:8px">Limits</h2>
+<ul>
+<li>These are estimates. OFLC has not published wage tables under the new rule; the official numbers will come from its own OEWS distributions, not from a fitted curve.</li>
+<li>The predicted view uses the July 2026 to June 2027 OEWS data, which is what applies from February 9 to June 30, 2027. New OEWS data from July 2027 will move every figure again.</li>
+<li>Litigation challenging the rule is possible, which could delay or change it.</li>
+</ul>
+<h2 style="font-size:22px;margin-top:8px">Sources</h2>
+<ul>
+<li><a href="https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals">Federal Register, final rule 2026-25225, "Improving Wage Protections for the Temporary and Permanent Employment of Certain Foreign Nationals"</a>, December 11, 2026</li>
+<li><a href="https://www.federalregister.gov/documents/2026/03/27/2026-06017/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals">Federal Register, proposed rule 2026-06017</a>, March 27, 2026 (adopted without changes)</li>
+<li><a href="https://ogletree.com/insights-resources/blog-posts/dol-raises-prevailing-wage-levels-for-perm-h-1b-visas-and-other-employment-based-filings/">Ogletree Deakins, "DOL Raises Prevailing Wage Levels for PERM, H-1B Visas and Other Employment-Based Filings"</a>, December 2026: percentiles, effective date, $14,000 average estimate</li>
+<li><a href="https://www.boundless.com/blog/dol-h1b-prevailing-wage-nprm-2026">Boundless, "H-1B prevailing wage final rule: what employers need to know"</a>, December 2026: DOL's illustrative old and new averages per level</li>
+<li><a href="https://www.bal.com/immigration-news/united-states-dol-publishes-final-h-1b-and-perm-wage-rule-effective-feb-9/">BAL, "DOL publishes final H-1B and PERM wage rule, effective Feb. 9"</a>, December 2026</li>
+<li><a href="https://www.cupahr.org/resource/dol-issues-final-rule-raising-prevailing-wage-minimums-for-h-1b-visas-and-perm/">CUPA-HR, "DOL Issues Final Rule Raising Prevailing Wage Minimums for H-1B Visas and PERM"</a>, December 11, 2026</li>
+<li><a href="https://www.hrdive.com/news/feds-finalize-increased-pay-rates-for-h-1b-visa-holders-foreign-workers/877133/">HR Dive, "Feds finalize increased pay rates for H-1B visa holders, foreign workers"</a>, December 2026: possible litigation</li>
+</ul>
+</div></section>
+
+<style>
 .notes{background:var(--card)}.notes h2{font-size:24px;font-weight:600;margin-bottom:10px}
 .notes ul{margin:0;padding-left:1.2em;max-width:80ch}.notes li{margin:6px 0}
 .notes a{color:inherit}
@@ -139,6 +182,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 <li><b>Counties</b> take the wage of the DOL wage area (metro or nonmetro region) they belong to, so every county in one metro shows the same numbers. Levels 2 and 3 are DOL's even steps between Level 1 and Level 4; rounding can differ from the official figure by $1K.</li>
 <li><b>Annual pay</b> is the hourly rate × 2,080 hours, in thousands of dollars.</li>
 <li>Where OEWS can't publish an estimate (for example San Jose, Computer and Information Systems Managers, above $239K), the area is left out.</li>
+<li><b>Predicted Feb 2027</b> figures are estimates; see <a href="#rule">What changes in February 2027</a> for the method and sources.</li>
 <li>Source: <a href="https://flag.dol.gov/wage-data/wage-data-downloads">OFLC Wage Data Downloads, 2026–2027 wage files (ALC_Export, Geography)</a>; look up an exact county at the <a href="https://flag.dol.gov/wage-data/wage-search">OFLC Wage Search</a>.</li>
 </ul>
 </div></section>
@@ -158,15 +202,28 @@ const ST={};for(const s in D.S){ST[s]={};D.S[s].split('|').forEach((oc,i)=>{ST[s
 const MT=Object.entries(D.M).map(([n,v])=>({n,v:Object.fromEntries(v.split('|').map((x,i)=>[D.occs[i],x.split(',').map(Number)]))}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=v=>'$'+v+'K';
-let occ='15-1252',lvl=1,sel='WA',cmp=['WA','CA','TX','NY','MA'];
-try{const s=JSON.parse(localStorage.getItem('pw-state')||'{}');if(OCC[s.occ])occ=s.occ;if(s.lvl>=0&&s.lvl<4)lvl=s.lvl;if(ST[s.sel])sel=s.sel;if(Array.isArray(s.cmp))cmp=s.cmp.filter(x=>typeof x==='string'&&ST[x.split(':')[0]])}catch(e){}
-const save=()=>{try{localStorage.setItem('pw-state',JSON.stringify({occ,lvl,sel,cmp}))}catch(e){}};
+let occ='15-1252',lvl=1,sel='WA',cmp=['WA','CA','TX','NY','MA'],view='cur';
+// Predicted Feb 2027 levels (DOL final rule 2026-25225): new L1 = 34th pct, new L4 = 88th pct of a
+// log-normal fitted so that today's L1 = mean of bottom third and L4 = mean of top two-thirds.
+const icdf=p=>{const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771543,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)};
+const Z3=icdf(1/3),ZN1=icdf(.34),ZN4=icdf(.88);
+const pred27=(a1,a4)=>{if(!(a1>0)||!(a4>0))return null;if(a4<=a1)return [a1,a1,a1,a1];
+  const F=1/(1+2*a4/a1),sg=Z3-icdf(F),mu=Math.log(a1/(3*F))-sg*sg/2,n1=Math.exp(mu+sg*ZN1),n4=Math.exp(mu+sg*ZN4);
+  return [0,1,2,3].map(i=>n1+(n4-n1)*i/3)};
+try{const s=JSON.parse(localStorage.getItem('pw-state')||'{}');if(OCC[s.occ])occ=s.occ;if(s.lvl>=0&&s.lvl<4)lvl=s.lvl;if(ST[s.sel])sel=s.sel;if(Array.isArray(s.cmp))cmp=s.cmp.filter(x=>typeof x==='string'&&ST[x.split(':')[0]]);if(s.view==='p27')view='p27'}catch(e){}
+const save=()=>{try{localStorage.setItem('pw-state',JSON.stringify({occ,lvl,sel,cmp,view}))}catch(e){}};
 const occSel=document.getElementById('occ');
 occSel.innerHTML=D.occs.map(o=>`<option value="${o}">${esc(OCC[o])} (${o})</option>`).join('');occSel.value=occ;
 occSel.addEventListener('change',()=>{occ=occSel.value;save();render()});
 const lv=document.getElementById('lvl');
 lv.innerHTML=[0,1,2,3].map(i=>`<button type="button" data-l="${i}">L${i+1}</button>`).join('');
 lv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;save();render()});
+const vw=document.getElementById('vw');
+vw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;save();render()});
+const P27=()=>view==='p27';
 // palette: light to deep sky
 const PAL=['#e3f2fb','#bfe2f6','#93cdef','#5fb3e5','#3592d0','#1d6fb0','#0f4c86'];
 let bins=[];
@@ -185,18 +242,18 @@ const drawMap=()=>{
   svg.innerHTML=feats.map(f=>{let d='';each(f,r=>{d+='M'+r.map(([x,y])=>((x-x0)*s+ox).toFixed(1)+','+((y1-y)*s+oy).toFixed(1)).join('L')+'Z'});const c=f.properties['postal-code'];return `<path class="st" data-s="${c}" d="${d}"><title>${esc(NAMES[c]||c)}</title></path>`}).join('');
   paint();
 };
-const paint=()=>{svg.querySelectorAll('path.st').forEach(p=>{const s=p.dataset.s,l=ST[s][occ][lvl];p.style.fill=colorOf(l&&l[1]);p.classList.toggle('sel',s===sel);p.classList.toggle('cmpd',s!==sel&&cmp.includes(s))});const sp=svg.querySelector('path.sel');if(sp)svg.appendChild(sp)};
-const showTip=(e,s)=>{const L=ST[s][occ][lvl];const r=fig.getBoundingClientRect();tip.innerHTML=`<b>${esc(NAMES[s])}</b><br>L${lvl+1} median ${L?K(L[1]):'n/a'}<br>range ${L?K(L[0])+' – '+K(L[2]):'n/a'}`;let x=e.clientX-r.left+12,y=e.clientY-r.top+12;if(x>r.width-200)x=e.clientX-r.left-200;tip.style.left=x+'px';tip.style.top=y+'px';tip.style.opacity=1};
+const paint=()=>{svg.querySelectorAll('path.st').forEach(p=>{const s=p.dataset.s,l=SD()[s][occ][lvl];p.style.fill=colorOf(l&&l[1]);p.classList.toggle('sel',s===sel);p.classList.toggle('cmpd',s!==sel&&cmp.includes(s))});const sp=svg.querySelector('path.sel');if(sp)svg.appendChild(sp)};
+const showTip=(e,s)=>{const L=SD()[s][occ][lvl],C0=ST[s][occ][lvl];const r=fig.getBoundingClientRect();tip.innerHTML=`<b>${esc(NAMES[s])}</b>${P27()?' · predicted 2027':''}<br>L${lvl+1} median ${L?K(L[1]):'n/a'}${P27()&&L&&C0?'<br>'+dK(L[1],C0[1])+' vs now':''}<br>range ${L?K(L[0])+' – '+K(L[2]):'n/a'}`;let x=e.clientX-r.left+12,y=e.clientY-r.top+12;if(x>r.width-200)x=e.clientX-r.left-200;tip.style.left=x+'px';tip.style.top=y+'px';tip.style.opacity=1};
 svg.addEventListener('pointermove',e=>{const p=e.target.closest('path.st');if(p)showTip(e,p.dataset.s);else tip.style.opacity=0});
 svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
 svg.addEventListener('click',e=>{const p=e.target.closest('path.st');if(!p)return;sel=p.dataset.s;save();renderPanel();paint()});
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
 // panel
 const renderPanel=()=>{
-  const L=ST[sel][occ],vals=L.filter(Boolean).flat(),lo=Math.min(...vals),hi=Math.max(...vals),pc=v=>((v-lo)/((hi-lo)||1)*100).toFixed(1);
+  const L=SD()[sel][occ],L0=ST[sel][occ],vals=L.filter(Boolean).flat(),lo=Math.min(...vals),hi=Math.max(...vals),pc=v=>((v-lo)/((hi-lo)||1)*100).toFixed(1);
   const t=['Entry','Qualified','Experienced','Fully competent'];
-  document.getElementById('panel').innerHTML=`<h2>${esc(NAMES[sel])}</h2><div class="meta">${esc(OCC[occ])} · bars span the lowest to highest wage area, tick = median</div><div class="ladder">`+
-  L.map((l,i)=>`<div class="rung${i===lvl?' on':''}"><div class="lab"><span>Level ${i+1} · ${t[i]}</span><b>${l?K(l[1]):'n/a'}</b></div><div class="track">${l?`<div class="r" style="left:${pc(l[0])}%;width:${Math.max(1,pc(l[2])-pc(l[0]))}%"></div><div class="m" style="left:${pc(l[1])}%"></div>`:''}</div><div class="lab" style="color:var(--mute);font-size:13px"><span>${l?K(l[0]):''}</span><span>${l?K(l[2]):''}</span></div></div>`).join('')+
+  document.getElementById('panel').innerHTML=`<h2>${esc(NAMES[sel])}</h2><div class="meta">${esc(OCC[occ])}${P27()?' · predicted from Feb 9, 2027 (estimate)':''} · bars span the lowest to highest wage area, tick = median</div><div class="ladder">`+
+  L.map((l,i)=>`<div class="rung${i===lvl?' on':''}"><div class="lab"><span>Level ${i+1} · ${t[i]}</span><b>${l?K(l[1]):'n/a'}${P27()&&l&&L0[i]?`<span class="dlt">${dK(l[1],L0[i][1])} vs now</span>`:''}</b></div><div class="track">${l?`<div class="r" style="left:${pc(l[0])}%;width:${Math.max(1,pc(l[2])-pc(l[0]))}%"></div><div class="m" style="left:${pc(l[1])}%"></div>`:''}</div><div class="lab" style="color:var(--mute);font-size:13px"><span>${l?K(l[0]):''}</span><span>${l?K(l[2]):''}</span></div></div>`).join('')+
   `</div><p style="margin:16px 0 0"><button class="btn${cmp.includes(sel)?' ghost':''}" type="button" id="ptog">${cmp.includes(sel)?'Remove from comparison':'Add to comparison'}</button></p><p class="hint">Tap any state on the map to see it here.</p>`;
   document.getElementById('ptog').addEventListener('click',()=>{toggleCmp(sel)});
 };
@@ -209,10 +266,21 @@ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.c
 // counties: CTY.C[state] = "Name~areaIdx,...", CTY.A[areaIdx] = "L1,L4;..." per occupation in D.occs order
 const CT=window.CTY||null,CO={};
 if(CT){for(const s in CT.C){CO[s]={};CT.C[s].split(',').forEach(x=>{const j=x.lastIndexOf('~');CO[s][x.slice(0,j)]=+x.slice(j+1)})}}
+// predicted 2027 per wage area, then state min / median / max rebuilt from areas (median of an even count = mean of middle two)
+const A27=CT?CT.A.map(a=>a.split(';').map(p=>{if(!p)return null;const [x,y]=p.split(',').map(Number);return pred27(x,y)})):[];
+const ST27={};
+for(const s in ST){ST27[s]={};const areas=CO[s]?[...new Set(Object.values(CO[s]))]:[];
+  D.occs.forEach((o,oi)=>{ST27[s][o]=[0,1,2,3].map(li=>{const v=areas.map(ai=>A27[ai]&&A27[ai][oi]).filter(Boolean).map(l=>l[li]).sort((a,b)=>a-b);
+    if(!v.length){const c=ST[s][o];if(!c[0]||!c[3])return null;const q=[0,1,2].map(k=>pred27(c[0][k],c[3][k]));return q.every(Boolean)?q.map(x=>Math.round(x[li])).sort((a,b)=>a-b):null}
+    const n=v.length,m=(v[(n-1)>>1]+v[n>>1])/2;return [v[0],m,v[n-1]].map(Math.round)})})}
+MT.forEach(m=>{m.p={};for(const o in m.v){const v=m.v[o],q=v[0]>0&&v[3]>0?pred27(v[0],v[3]):null;m.p[o]=q?q.map(Math.round):[0,0,0,0]}});
+const SD=()=>P27()?ST27:ST;
+const MV=m=>P27()?m.p:m.v;
+const dK=(nw,cur)=>{if(nw==null||cur==null||!cur)return '';const d=nw-cur;return `${d>=0?'+':'−'}${K(Math.abs(d))} (${d>=0?'+':'−'}${Math.abs(Math.round(d/cur*100))}%)`};
 const cLabel=n=>/(city|Borough|Census Area|Municipality|Region|Municipio|District)$/i.test(n)?n:n+(n==='District of Columbia'?'':' County');
-const areaLevels=ai=>{const p=(CT.A[ai]||'').split(';')[D.occs.indexOf(occ)];if(!p)return [null,null,null,null];const [a,d]=p.split(',').map(Number);return [0,1,2,3].map(i=>{const v=Math.round(a+(d-a)*i/3);return [v,v,v]})};
-const item=k=>{const [s,c]=k.split(':');if(!c)return {k,name:NAMES[s],sub:'State · median wage area',L:ST[s][occ],county:false};
-  if(!CT||!CO[s]||CO[s][c]==null)return null;const ai=CO[s][c];return {k,name:cLabel(c)+', '+s,sub:CT.names[ai],L:areaLevels(ai),county:true}};
+const areaLevels=(ai,p27=P27())=>{const p=(CT.A[ai]||'').split(';')[D.occs.indexOf(occ)];if(!p)return [null,null,null,null];const [a,d]=p.split(',').map(Number);if(!(a>0))return [null,null,null,null];const q=p27?pred27(a,d):null;return [0,1,2,3].map(i=>{const v=Math.round(q?q[i]:a+(d-a)*i/3);return [v,v,v]})};
+const item=k=>{const [s,c]=k.split(':');if(!c)return {k,name:NAMES[s],sub:'State · median wage area',L:SD()[s][occ],L0:ST[s][occ],county:false};
+  if(!CT||!CO[s]||CO[s][c]==null)return null;const ai=CO[s][c];return {k,name:cLabel(c)+', '+s,sub:CT.names[ai],L:areaLevels(ai),L0:areaLevels(ai,false),county:true}};
 const kst=document.getElementById('kst'),kco=document.getElementById('kco');
 const fillCounties=()=>{const s=kst.value;kco.innerHTML=Object.keys(CO[s]||{}).sort().filter(c=>!cmp.includes(s+':'+c)).map(c=>`<option value="${esc(c)}">${esc(cLabel(c))}</option>`).join('');document.getElementById('kbtn').disabled=!kco.options.length};
 if(CT){kst.innerHTML=Object.keys(CO).filter(s=>NAMES[s]).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).map(s=>`<option value="${s}">${esc(NAMES[s])}</option>`).join('');kst.value=CO.WA?'WA':kst.value;fillCounties();
@@ -231,7 +299,7 @@ const renderCompare=()=>{
   const tab=document.getElementById('ctab'),list=document.getElementById('clist'),ax=document.getElementById('cax');
   if(!rows.length){tab.innerHTML='';list.innerHTML='<p>Nothing picked yet. Add a state or county above, or a state from the map panel.</p>';ax.innerHTML='';return}
   tab.innerHTML=`<thead><tr><th>Place</th>${[0,1,2,3].map(i=>`<th class="${i===lvl?'on':''}">Level ${i+1}</th>`).join('')}<th>L4 − L1</th></tr></thead><tbody>`+
-    rows.map(({name,sub,L,county})=>`<tr><td>${esc(name)}<small>${esc(sub)}</small></td>${L.map((l,i)=>`<td class="${i===lvl?'on':''}">${l?K(l[1]):'n/a'}<small>${l&&!county?K(l[0])+'–'+K(l[2]):'&nbsp;'}</small></td>`).join('')}<td>${L[0]&&L[3]?'+'+K(L[3][1]-L[0][1]):'n/a'}</td></tr>`).join('')+'</tbody>';
+    rows.map(({name,sub,L,L0,county})=>`<tr><td>${esc(name)}<small>${esc(sub)}</small></td>${L.map((l,i)=>`<td class="${i===lvl?'on':''}">${l?K(l[1]):'n/a'}<small>${P27()&&l&&L0[i]?dK(l[1],L0[i][1]):l&&!county?K(l[0])+'–'+K(l[2]):'&nbsp;'}</small></td>`).join('')}<td>${L[0]&&L[3]?'+'+K(L[3][1]-L[0][1]):'n/a'}</td></tr>`).join('')+'</tbody>';
   const all=rows.flatMap(r=>r.L.filter(Boolean).map(l=>l[1]));
   if(!all.length){list.innerHTML='';ax.innerHTML='';return}const lo=Math.floor(Math.min(...all)/20)*20,hi=Math.ceil(Math.max(...all)/20)*20||lo+20,pc=v=>((v-lo)/((hi-lo)||1)*100).toFixed(1);
   ax.innerHTML=`<span>${K(lo)}</span><span>${K(Math.round((lo+hi)/2))}</span><span>${K(hi)}</span>`;
@@ -239,26 +307,38 @@ const renderCompare=()=>{
 };
 // metros
 const renderMetros=()=>{
-  const rows=MT.filter(m=>m.v[occ][lvl]>0).sort((a,b)=>b.v[occ][lvl]-a.v[occ][lvl]);
-  const miss=MT.filter(m=>!(m.v[occ][lvl]>0));
-  const all=rows.flatMap(m=>m.v[occ]),lo=Math.floor(Math.min(...all)/20)*20,hi=Math.ceil(Math.max(...all)/20)*20,pc=v=>((v-lo)/(hi-lo)*100).toFixed(1);
-  document.getElementById('mtitle').textContent=`${OCC[occ]}: Level 1 to Level 4 in ${rows.length} major metros`;
+  const rows=MT.filter(m=>MV(m)[occ][lvl]>0).sort((a,b)=>MV(b)[occ][lvl]-MV(a)[occ][lvl]);
+  const miss=MT.filter(m=>!(MV(m)[occ][lvl]>0));
+  const all=rows.flatMap(m=>MV(m)[occ]),lo=Math.floor(Math.min(...all)/20)*20,hi=Math.ceil(Math.max(...all)/20)*20,pc=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+  document.getElementById('mtitle').textContent=`${OCC[occ]}: Level 1 to Level 4 in ${rows.length} major metros${P27()?', predicted Feb 2027':''}`;
   document.getElementById('ax').innerHTML=`<span>${K(lo)}</span><span>${K(Math.round((lo+hi)/2))}</span><span>${K(hi)}</span>`;
-  document.getElementById('mlist').innerHTML=rows.map(m=>{const v=m.v[occ];return `<div class="mrow${/Seattle/.test(m.n)?' hl':''}"><div class="nm" title="${esc(m.n)}">${esc(m.n)}</div><div class="bar"><div class="r" style="left:${pc(v[0])}%;width:${pc(v[3])-pc(v[0])}%"></div>${v.map((x,i)=>`<div class="d${i===lvl?' on':''}" style="left:${pc(x)}%" title="L${i+1} ${K(x)}"></div>`).join('')}</div><div class="v">${K(v[0])} – ${K(v[3])}</div></div>`}).join('')+
+  document.getElementById('mlist').innerHTML=rows.map(m=>{const v=MV(m)[occ];return `<div class="mrow${/Seattle/.test(m.n)?' hl':''}"><div class="nm" title="${esc(m.n)}">${esc(m.n)}</div><div class="bar"><div class="r" style="left:${pc(v[0])}%;width:${pc(v[3])-pc(v[0])}%"></div>${v.map((x,i)=>`<div class="d${i===lvl?' on':''}" style="left:${pc(x)}%" title="L${i+1} ${K(x)}"></div>`).join('')}</div><div class="v">${K(v[0])} – ${K(v[3])}${P27()&&m.v[occ][0]>0?`<span class="dlt">L${lvl+1} ${dK(v[lvl],m.v[occ][lvl])}</span>`:''}</div></div>`}).join('')+
   (miss.length?`<p style="font-size:13px;color:var(--mute);margin-top:10px">Not shown (no published estimate): ${miss.map(m=>esc(m.n)).join(', ')}.</p>`:'');
 };
+// rule table: percentile change and average predicted change across wage areas for the chosen occupation
+const renderRule=()=>{
+  const oi=D.occs.indexOf(occ),sum=[0,0,0,0],dl=[0,0,0,0];let n=0;
+  if(CT)CT.A.forEach((a,ai)=>{const p=a.split(';')[oi];if(!p||!A27[ai]||!A27[ai][oi])return;const [x,y]=p.split(',').map(Number);if(!(x>0)||y<=x)return;n++;
+    A27[ai][oi].forEach((v,i)=>{const c=x+(y-x)*i/3;sum[i]+=v/c-1;dl[i]+=v-c})});
+  const was=['about 17th','about 34th','about 50th','about 67th'],now=['34th','about 52nd','about 70th','88th'],t=['Entry','Qualified','Experienced','Fully competent'];
+  document.getElementById('rocc').textContent=`Predicted change, ${OCC[occ]}`;
+  document.querySelector('#rtab tbody').innerHTML=[0,1,2,3].map(i=>`<tr><td>Level ${i+1} · ${t[i]}</td><td>${was[i]}</td><td>${now[i]}</td><td>${n?`+${Math.round(sum[i]/n*100)}% (about +${K(Math.round(dl[i]/n))})`:'n/a'}</td></tr>`).join('');
+};
 const render=()=>{
-  occSel.value=occ;lv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl));
-  const meds=Object.keys(ST).map(s=>({s,v:ST[s][occ][lvl]})).filter(x=>x.v).map(x=>({s:x.s,m:x.v[1],max:x.v[2]}));
+  occSel.value=occ;lv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl));vw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.getElementById('est').hidden=!P27();
+  const S=SD(),meds=Object.keys(S).map(s=>({s,v:S[s][occ][lvl]})).filter(x=>x.v).map(x=>({s:x.s,m:x.v[1],max:x.v[2]}));
   const vs=meds.map(x=>x.m).sort((a,b)=>a-b);
-  bins=[1,2,3,4,5,6].map(i=>vs[Math.floor(i/7*(vs.length-1))]);
+  // colour scale spans both views so switching Current / Predicted shows the shift on the map
+  const both=[ST,ST27].flatMap(T=>Object.keys(T).map(s=>T[s][occ][lvl]).filter(Boolean).map(l=>l[1])).sort((a,b)=>a-b);
+  bins=[1,2,3,4,5,6].map(i=>both[Math.floor(i/7*(both.length-1))]);
   const top=meds.slice().sort((a,b)=>b.m-a.m),nat=vs[Math.floor(vs.length/2)];
   const topArea=meds.slice().sort((a,b)=>b.max-a.max)[0];
-  document.getElementById('finding').textContent=`${OCC[occ]} at Level ${lvl+1}: ${NAMES[top[0].s]} pays most, ${NAMES[top[top.length-1].s]} least`;
-  document.getElementById('kpis').innerHTML=[[K(top[0].m),`Highest state median · ${NAMES[top[0].s]}`],[K(nat),'Median state'],[K(top[top.length-1].m),`Lowest state median · ${NAMES[top[top.length-1].s]}`],[K(topArea.max),`Top single wage area · in ${NAMES[topArea.s]}`]].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  const edges=[vs[0],...bins,vs[vs.length-1]];
+  document.getElementById('finding').textContent=`${P27()?'Predicted Feb 2027 · ':''}${OCC[occ]} at Level ${lvl+1}: ${NAMES[top[0].s]} pays most, ${NAMES[top[top.length-1].s]} least`;
+  const nat0=(()=>{const v=Object.keys(ST).map(s=>ST[s][occ][lvl]).filter(Boolean).map(l=>l[1]).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]})();
+  document.getElementById('kpis').innerHTML=[[K(top[0].m),`Highest state median · ${NAMES[top[0].s]}`],[K(nat),'Median state'],[K(top[top.length-1].m),`Lowest state median · ${NAMES[top[top.length-1].s]}`],[K(topArea.max),`Top single wage area · in ${NAMES[topArea.s]}`]].concat(P27()?[[dK(nat,nat0).split(' ')[0],`Median state change vs today · ${(dK(nat,nat0).split(' ')[1]||'').replace(/[()]/g,'')}`]]:[]).map(([b,s],i)=>`<div class="kpi${i===4?' up':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const edges=[both[0],...bins,both[both.length-1]];
   document.getElementById('legend').innerHTML=PAL.map((c,i)=>`<div><i style="background:${c}"></i>${i===0?'≤ ':''}${K(edges[i+1])}</div>`).join('');
-  paint();renderPanel();renderCompare();renderMetros();
+  paint();renderPanel();renderCompare();renderMetros();renderRule();
 };
 render();
 }
