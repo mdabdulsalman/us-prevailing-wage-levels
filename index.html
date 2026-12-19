@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prevailing wage levels across the US</title>
-<meta name="description" content="An interactive US map of DOL OFLC prevailing wage levels (Level 1 to Level 4) for ten professional and engineering occupations, by state, for the July 2026 to June 2027 wage year. Pick an occupation and a wage level to recolor the map, tap a state to see its full Level 1 to 4 range, pick several states or individual counties to compare in a table and range chart, and compare 26 major metro areas side by side, and switch to predicted levels under the DOL rule that takes effect February 9, 2027. Like an H-1B or PERM prevailing wage lookup turned into a choropleth and range chart.">
+<meta name="description" content="An interactive US map of DOL OFLC prevailing wage levels (Level 1 to Level 4) for every occupation in OFLC's wage file (ten featured professional and engineering occupations, plus a search across all of them), by state, for the July 2026 to June 2027 wage year. Pick an occupation and a wage level to recolor the map, tap a state to see its full Level 1 to 4 range, pick several states or individual counties to compare in a table and range chart, and compare 26 major metro areas side by side, and switch to predicted levels under the DOL rule that takes effect February 9, 2027. Like an H-1B or PERM prevailing wage lookup turned into a choropleth and range chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a sports-federation style data report — clear, confident, numbers first.
@@ -107,10 +107,10 @@ input.osr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <section class="band look" id="lookup"><div class="wrap">
 <h2>Look up an exact wage</h2>
-<p>Pick a state or territory, then a DOL wage area or a county, to see the exact hourly and yearly figure at every level for the occupation chosen at the top, next to the predicted figure from February 9, 2027. Every occupation and wage area in OFLC's wage file is here, including DC, Puerto Rico, Guam and the US Virgin Islands.</p>
+<p>Pick a state or territory, then a DOL wage area or a county or town, to see the exact hourly and yearly figure at every level for the occupation chosen at the top, next to the predicted figure from February 9, 2027. Every occupation and wage area in OFLC's wage file is here, including DC, Puerto Rico, Guam and the US Virgin Islands.</p>
 <div class="row">
 <div><label for="lst">State or territory</label><select id="lst"></select></div>
-<div><label id="lbylab">Look up by</label><div class="seg" id="lby" role="group" aria-labelledby="lbylab"><button type="button" data-b="area">Wage area</button><button type="button" data-b="county">County</button></div></div>
+<div><label id="lbylab">Look up by</label><div class="seg" id="lby" role="group" aria-labelledby="lbylab"><button type="button" data-b="area">Wage area</button><button type="button" data-b="county">County or town</button></div></div>
 <div><label for="lpl" id="lpllab">Wage area</label><select id="lpl"></select><div class="wa" id="lwa"></div></div>
 </div>
 <div class="lres" id="lres" aria-live="polite"><p>Loading the wage file…</p></div>
@@ -219,7 +219,8 @@ input.osr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li><b>State values</b> summarise every wage area that covers a county in that state: the map shows the median area, the panel shows the lowest, median and highest area. Metros that span state lines count in each state they touch.</li>
 <li><b>Process engineers</b> have no occupation code of their own in DOL's data. They usually file under Chemical Engineers (17-2041), shown here; manufacturing engineers file under Industrial Engineers (17-2112).</li>
 <li><b>Counties</b> take the wage of the DOL wage area (metro or nonmetro region) they belong to, so every county in one metro shows the same numbers. Levels 2 and 3 are DOL's even steps between Level 1 and Level 4; rounding can differ from the official figure by $1K.</li>
-<li><b>Annual pay</b> is the hourly rate × 2,080 hours, in thousands of dollars.</li>
+<li><b>Annual pay</b> is the hourly rate × 2,080 hours, in thousands of dollars on the map and charts. The exact lookup shows OFLC's hourly rate to the cent and the yearly figure to the dollar.</li>
+<li><b>Every occupation:</b> the search and the exact lookup read OFLC's full 2026–2027 wage file (ALC_Export, Geography and the occupation list), split into one small file per occupation in this site's <code>data</code> folder. Picking an occupation from the search also redraws the map, panel, comparison and metro chart for it.</li>
 <li>Where OEWS can't publish an estimate (for example San Jose, Computer and Information Systems Managers, above $239K), the area is left out.</li>
 <li><b>Predicted Feb 2027</b> figures are estimates; see <a href="#rule">What changes in February 2027</a> for the method and sources.</li>
 <li>Source: <a href="https://flag.dol.gov/wage-data/wage-data-downloads">OFLC Wage Data Downloads, 2026–2027 wage files (ALC_Export, Geography)</a>; look up an exact county at the <a href="https://flag.dol.gov/wage-data/wage-search">OFLC Wage Search</a>.</li>
@@ -427,7 +428,7 @@ const fillLook=()=>{
   if(!AR.s[look.st])look.st='WA';
   lst.value=look.st;
   lby.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===look.by));
-  document.getElementById('lpllab').textContent=look.by==='area'?'Wage area':'County';
+  document.getElementById('lpllab').textContent=look.by==='area'?'Wage area':'County or town';
   const opts=look.by==='area'?[['*','Whole state: every wage area']].concat(stAreas(look.st).map(i=>[AR.a[i][0],AR.a[i][1]])):(AR.c[look.st]||[]).map(([n])=>[n,n]);
   lpl.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
   if(!opts.some(o=>o[0]===look.pl)){const sea=look.by==='area'&&opts.find(o=>/Seattle/.test(o[1]));look.pl=(sea||opts[look.by==='area'&&opts.length>1?1:0]||[''])[0]}

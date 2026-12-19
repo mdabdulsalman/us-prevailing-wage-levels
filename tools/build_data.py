@@ -109,7 +109,8 @@ for r in geo:
     st = r[g_st].strip()
     stn = clean(r[g_stn])
     states.setdefault(st, stn.title() if stn.isupper() else stn)
-    counties.setdefault(st, {})[clean(r[g_cty])] = code
+    cty = clean(r[g_cty])
+    counties.setdefault(st, {})[cty.title() if cty.isupper() else cty] = code
 codes = sorted(area_name, key=lambda c: area_name[c])
 idx = {c: i for i, c in enumerate(codes)}
 
