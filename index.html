@@ -40,15 +40,22 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .est{margin:18px 0 0;max-width:80ch;font-size:15px;background:var(--bg);color:var(--ink);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px}
 .est a{color:inherit}
 .dlt{display:block;font-size:12px;font-weight:600;color:light-dark(#b34700,#ffa463)}
+input.osr{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--bandink);background:var(--bg);color:var(--ink);width:min(100%,24em)}
+input.osr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.thm{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--bandink);background:transparent;color:var(--bandink);cursor:pointer}
+.osmsg{margin:10px 0 0;font-size:14px;min-height:1em}
 </style>
 <header class="band top"><div class="wrap">
 <h1 id="finding">Prevailing wages by state</h1>
 <p class="sub">DOL Office of Foreign Labor Certification prevailing wage levels, July 2026 – June 2027 wage year. Annual pay at each of the four skill levels used for H-1B, PERM and other labor certifications. Switch to <b>Predicted Feb 2027</b> to see the levels under DOL's new rule.</p>
 <div class="ctl">
 <div><label for="occ">Occupation</label><select id="occ"></select></div>
+<div><label for="osr">Or search all <span class="ocount">846</span> occupations</label><input id="osr" class="osr" list="olist" placeholder="Title or SOC code, e.g. accountants" autocomplete="off"><datalist id="olist"></datalist></div>
 <div><label id="lvlab">Wage level</label><div class="seg" id="lvl" role="group" aria-labelledby="lvlab"></div></div>
 <div><label id="vwlab">Wage levels</label><div class="seg" id="vw" role="group" aria-labelledby="vwlab"><button type="button" data-v="cur">Current</button><button type="button" data-v="p27">Predicted Feb 2027</button></div></div>
+<div><button type="button" class="thm" id="thm" aria-label="Switch between light and dark">Dark</button></div>
 </div>
+<p class="osmsg" id="osmsg" role="status"></p>
 <p class="est" id="est" hidden><b>Estimate.</b> DOL's final rule raises every wage level for filings made on or after February 9, 2027. These figures apply the new percentiles to today's OEWS data; OFLC has not published official tables yet. <a href="#rule">How this was worked out</a>.</p>
 <div class="kpis" id="kpis"></div>
 </div></header>
@@ -78,6 +85,35 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 <div><div class="fig" id="map"><svg role="img" aria-label="US map of prevailing wages by state"></svg><div class="tip" id="tip"></div></div>
 <div class="legend" id="legend"></div></div>
 <aside class="panel" id="panel" aria-live="polite"></aside>
+</div></section>
+
+<style>
+.look h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+.look>.wrap>p{color:var(--mute);margin:8px 0 14px;max-width:72ch}
+.look .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-bottom:16px}
+.look label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.look select,.look input.osr{border-color:var(--ink)}
+.look .seg{border-color:var(--ink)}.look .seg button{color:var(--ink)}.look .seg button+button{border-left-color:var(--ink)}
+.look .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.look .wa{font-size:13px;color:var(--mute);margin-top:6px;min-height:1.2em}
+.lres{background:var(--card);border-radius:14px;padding:20px;max-width:980px}
+.lres h3{font:600 22px/1.2 Outfit,Inter,sans-serif;margin:0}
+.lres .meta{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.lres .ctab td,.lres .ctab th{white-space:nowrap}
+.lres .ctab th.grp{text-align:center;border-bottom:1px solid var(--line)}
+.lres .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.lres .fine{font-size:13px;color:var(--mute);margin:12px 0 0;max-width:80ch}
+.lres .fine a{color:inherit}
+</style>
+<section class="band look" id="lookup"><div class="wrap">
+<h2>Look up an exact wage</h2>
+<p>Pick a state or territory, then a DOL wage area or a county, to see the exact hourly and yearly figure at every level for the occupation chosen at the top, next to the predicted figure from February 9, 2027. Every occupation and wage area in OFLC's wage file is here, including DC, Puerto Rico, Guam and the US Virgin Islands.</p>
+<div class="row">
+<div><label for="lst">State or territory</label><select id="lst"></select></div>
+<div><label id="lbylab">Look up by</label><div class="seg" id="lby" role="group" aria-labelledby="lbylab"><button type="button" data-b="area">Wage area</button><button type="button" data-b="county">County</button></div></div>
+<div><label for="lpl" id="lpllab">Wage area</label><select id="lpl"></select><div class="wa" id="lwa"></div></div>
+</div>
+<div class="lres" id="lres" aria-live="polite"><p>Loading the wage file…</p></div>
 </div></section>
 
 <style>
@@ -205,7 +241,7 @@ const ST={};for(const s in D.S){ST[s]={};D.S[s].split('|').forEach((oc,i)=>{ST[s
 const MT=Object.entries(D.M).map(([n,v])=>({n,v:Object.fromEntries(v.split('|').map((x,i)=>[D.occs[i],x.split(',').map(Number)]))}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=v=>'$'+v+'K';
-let occ='15-1252',lvl=1,sel='WA',cmp=['WA','CA','TX','NY','MA'],view='cur';
+let occ='15-1252',lvl=1,sel='WA',cmp=['WA','CA','TX','NY','MA'],view='cur',pendOcc=null,look={st:'WA',by:'area',pl:''};
 // Predicted Feb 2027 levels (DOL final rule 2026-25225): new L1-L4 = 34th, 52nd, 70th, 88th pct of a
 // log-normal fitted so that today's L1 = mean of bottom third and L4 = mean of top two-thirds.
 const icdf=p=>{const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771543,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;let q,r;
@@ -216,10 +252,10 @@ const Z3=icdf(1/3),ZN=[.34,.52,.70,.88].map(icdf);
 const pred27=(a1,a4)=>{if(!(a1>0)||!(a4>0))return null;if(a4<=a1)return [a1,a1,a1,a1];
   const F=1/(1+2*a4/a1),sg=Z3-icdf(F),mu=Math.log(a1/(3*F))-sg*sg/2;
   return ZN.map(z=>Math.exp(mu+sg*z))};
-try{const s=JSON.parse(localStorage.getItem('pw-state')||'{}');if(OCC[s.occ])occ=s.occ;if(s.lvl>=0&&s.lvl<4)lvl=s.lvl;if(ST[s.sel])sel=s.sel;if(Array.isArray(s.cmp))cmp=s.cmp.filter(x=>typeof x==='string'&&ST[x.split(':')[0]]);if(s.view==='p27')view='p27'}catch(e){}
-const save=()=>{try{localStorage.setItem('pw-state',JSON.stringify({occ,lvl,sel,cmp,view}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('pw-state')||'{}');if(OCC[s.occ])occ=s.occ;else if(/^\d\d-\d{4}$/.test(s.occ||''))pendOcc=s.occ;if(s.lvl>=0&&s.lvl<4)lvl=s.lvl;if(ST[s.sel])sel=s.sel;if(Array.isArray(s.cmp))cmp=s.cmp.filter(x=>typeof x==='string'&&ST[x.split(':')[0]]);if(s.view==='p27')view='p27';if(s.look&&typeof s.look.st==='string')look={st:s.look.st,by:s.look.by==='county'?'county':'area',pl:String(s.look.pl||'')}}catch(e){}
+const save=()=>{try{localStorage.setItem('pw-state',JSON.stringify({occ,lvl,sel,cmp,view,look}))}catch(e){}};
 const occSel=document.getElementById('occ');
-occSel.innerHTML=D.occs.map(o=>`<option value="${o}">${esc(OCC[o])} (${o})</option>`).join('');occSel.value=occ;
+const fillOcc=()=>{occSel.innerHTML=D.occs.map(o=>`<option value="${o}">${esc(OCC[o])} (${o})</option>`).join('');occSel.value=occ};fillOcc();
 occSel.addEventListener('change',()=>{occ=occSel.value;save();render()});
 const lv=document.getElementById('lvl');
 lv.innerHTML=[0,1,2,3].map(i=>`<button type="button" data-l="${i}">L${i+1}</button>`).join('');
@@ -328,21 +364,132 @@ const renderRule=()=>{
   document.querySelector('#rtab tbody').innerHTML=[0,1,2,3].map(i=>`<tr><td>Level ${i+1} · ${t[i]}</td><td>${was[i]}</td><td>${now[i]}</td><td>${n?`+${Math.round(sum[i]/n*100)}% (about +${K(Math.round(dl[i]/n))})`:'n/a'}</td></tr>`).join('');
 };
 const render=()=>{
-  occSel.value=occ;lv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl));vw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.getElementById('est').hidden=!P27();
+  if(occSel.options.length!==D.occs.length)fillOcc();occSel.value=occ;lv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl));vw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.getElementById('est').hidden=!P27();
   const S=SD(),meds=Object.keys(S).map(s=>({s,v:S[s][occ][lvl]})).filter(x=>x.v).map(x=>({s:x.s,m:x.v[1],max:x.v[2]}));
   const vs=meds.map(x=>x.m).sort((a,b)=>a-b);
   // colour scale spans both views so switching Current / Predicted shows the shift on the map
   const both=[ST,ST27].flatMap(T=>Object.keys(T).map(s=>T[s][occ][lvl]).filter(Boolean).map(l=>l[1])).sort((a,b)=>a-b);
   bins=[1,2,3,4,5,6].map(i=>both[Math.floor(i/7*(both.length-1))]);
   const top=meds.slice().sort((a,b)=>b.m-a.m),nat=vs[Math.floor(vs.length/2)];
+  if(!top.length){document.getElementById('finding').textContent=`${OCC[occ]}: no state-level figures`;document.getElementById('kpis').innerHTML='';renderLookup();return}
   const topArea=meds.slice().sort((a,b)=>b.max-a.max)[0];
   document.getElementById('finding').textContent=`${P27()?'Predicted Feb 2027 · ':''}${OCC[occ]} at Level ${lvl+1}: ${NAMES[top[0].s]} pays most, ${NAMES[top[top.length-1].s]} least`;
   const nat0=(()=>{const v=Object.keys(ST).map(s=>ST[s][occ][lvl]).filter(Boolean).map(l=>l[1]).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]})();
   document.getElementById('kpis').innerHTML=[[K(top[0].m),`Highest state median · ${NAMES[top[0].s]}`],[K(nat),'Median state'],[K(top[top.length-1].m),`Lowest state median · ${NAMES[top[top.length-1].s]}`],[K(topArea.max),`Top single wage area · in ${NAMES[topArea.s]}`]].concat(P27()?[[dK(nat,nat0).split(' ')[0],`Median state change vs today · ${(dK(nat,nat0).split(' ')[1]||'').replace(/[()]/g,'')}`]]:[]).map(([b,s],i)=>`<div class="kpi${i===4?' up':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const edges=[both[0],...bins,both[both.length-1]];
   document.getElementById('legend').innerHTML=PAL.map((c,i)=>`<div><i style="background:${c}"></i>${i===0?'≤ ':''}${K(edges[i+1])}</div>`).join('');
-  paint();renderPanel();renderCompare();renderMetros();renderRule();
+  paint();renderPanel();renderCompare();renderMetros();renderRule();renderLookup();
 };
+// ---- every occupation: OFLC wage file split into data/ (built by tools/build_data.py) ----
+const AR={a:null,c:null,s:null,ix:null},WC={},OL=[];
+const HR=v=>'$'+v.toFixed(2),YR=v=>'$'+Math.round(v*2080).toLocaleString('en-US');
+const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const loadW=soc=>WC[soc]||(WC[soc]=getJSON(`data/wages/${soc}.json`).then(j=>j.w).catch(e=>{delete WC[soc];throw e}));
+const normC=n=>n.toLowerCase().replace(/ (county|parish)$/,'');
+let cmap=null; // counties.js wage area index -> data/areas.json index
+const buildCmap=()=>{cmap=new Array(CT?CT.names.length:0).fill(-1);if(!CT)return;
+  for(const s in CO){const mine={};(AR.c[s]||[]).forEach(([n,i])=>{mine[normC(n)]=i});
+    for(const c in CO[s]){const ai=CO[s][c],mi=mine[normC(c)];if(mi!=null&&cmap[ai]<0)cmap[ai]=mi}}};
+// add an occupation from the full file to the map, panel, comparison and metro chart
+const addOcc=(soc,title,W)=>{
+  if(OCC[soc]&&D.occs.includes(soc))return;OCC[soc]=title;D.occs.push(soc);
+  const kA=ai=>{const mi=cmap[ai],w=mi>=0?W[mi]:0;return w&&w[0]>0&&w[3]>0?w:null};
+  CT.A.forEach((a,ai)=>{const w=kA(ai);CT.A[ai]=a+';'+(w?Math.round(w[0]*2.08)+','+Math.round(w[3]*2.08):'');A27[ai].push(w?pred27(w[0]*2.08,w[3]*2.08):null)});
+  const stat=v=>{v.sort((a,b)=>a-b);const n=v.length;return n?[v[0],(v[(n-1)>>1]+v[n>>1])/2,v[n-1]].map(Math.round):null};
+  for(const s in ST){const areas=CO[s]?[...new Set(Object.values(CO[s]))]:[];
+    ST[s][soc]=[0,1,2,3].map(li=>stat(areas.map(kA).filter(Boolean).map(w=>w[li]*2.08)));
+    ST27[s][soc]=[0,1,2,3].map(li=>stat(areas.map(ai=>A27[ai][A27[ai].length-1]).filter(Boolean).map(q=>q[li])))}
+  MT.forEach(m=>{const ai=CT.names.indexOf(m.n),w=ai>=0?kA(ai):null;m.v[soc]=w?w.slice(0,4).map(x=>Math.round(x*2.08)):[0,0,0,0];
+    const q=w?pred27(w[0]*2.08,w[3]*2.08):null;m.p[soc]=q?q.map(Math.round):[0,0,0,0]})};
+const osr=document.getElementById('osr'),osmsg=document.getElementById('osmsg');
+const pickOcc=soc=>{const o=OL.find(x=>x[0]===soc);if(!o){osmsg.textContent='No occupation matches that. Try part of the title or the SOC code.';return}
+  osmsg.textContent=`Loading ${o[1]}…`;
+  loadW(soc).then(W=>{if(!D.occs.includes(soc)){if(!CT){osmsg.textContent='The map data could not load, so only the exact lookup below works for this occupation.';}else addOcc(soc,o[1],W)}
+    if(D.occs.includes(soc))occ=soc;osmsg.textContent='';osr.value='';save();render()})
+  .catch(()=>{osmsg.textContent=`The wage file for ${o[1]} could not load. Check your connection and try again.`})};
+const fromSearch=v=>{v=v.trim();if(!v)return;const m=v.match(/\d\d-\d{4}/);let o=m&&OL.find(x=>x[0]===m[0]);
+  if(!o){const q=v.toLowerCase(),hits=OL.filter(x=>x[1].toLowerCase().includes(q));if(hits.length===1)o=hits[0];else{osmsg.textContent=hits.length?`${hits.length} occupations match. Pick one from the list.`:'No occupation matches that. Try part of the title or the SOC code.';return}}
+  pickOcc(o[0])};
+osr.addEventListener('change',()=>fromSearch(osr.value));
+osr.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fromSearch(osr.value)}});
+// theme switch
+const thm=document.getElementById('thm'),root=document.documentElement;
+const darkNow=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const setThm=t=>{if(t)root.dataset.theme=t;thm.textContent=darkNow()?'Light mode':'Dark mode'};
+try{setThm(localStorage.getItem('pw-theme'))}catch(e){setThm()}
+thm.addEventListener('click',()=>{const t=darkNow()?'light':'dark';setThm(t);try{localStorage.setItem('pw-theme',t)}catch(e){}});
+// exact lookup
+const lst=document.getElementById('lst'),lby=document.getElementById('lby'),lpl=document.getElementById('lpl'),lres=document.getElementById('lres'),lwa=document.getElementById('lwa');
+const LVN=['Entry','Qualified','Experienced','Fully competent'],PNOW=['about 17th','about 34th','about 50th','about 67th'],PNEW=['34th','52nd','70th','88th'];
+const stAreas=s=>[...new Set((AR.c[s]||[]).map(x=>x[1]))].sort((a,b)=>AR.a[a][1].localeCompare(AR.a[b][1]));
+const fillLook=()=>{
+  if(!AR.a)return;
+  if(!AR.s[look.st])look.st='WA';
+  lst.value=look.st;
+  lby.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===look.by));
+  document.getElementById('lpllab').textContent=look.by==='area'?'Wage area':'County';
+  const opts=look.by==='area'?[['*','Whole state: every wage area']].concat(stAreas(look.st).map(i=>[AR.a[i][0],AR.a[i][1]])):(AR.c[look.st]||[]).map(([n])=>[n,n]);
+  lpl.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if(!opts.some(o=>o[0]===look.pl)){const sea=look.by==='area'&&opts.find(o=>/Seattle/.test(o[1]));look.pl=(sea||opts[look.by==='area'&&opts.length>1?1:0]||[''])[0]}
+  lpl.value=look.pl;
+  const ci=look.by==='county'?(AR.c[look.st]||[]).find(x=>x[0]===look.pl):null;
+  lwa.textContent=ci?`Wage area: ${AR.a[ci[1]][1]}`:'';
+};
+const lookLink=()=>{const u=new URL(location.href);u.search='';u.hash='lookup';const q=u.searchParams;q.set('occ',occ);q.set('st',look.st);q.set(look.by==='area'?'area':'county',look.pl);if(P27())q.set('view','p27');return u.toString()};
+let lookSeq=0;
+const renderLookup=()=>{
+  if(!AR.a)return;fillLook();
+  const soc=occ,title=OCC[occ],my=++lookSeq;
+  loadW(soc).then(W=>{if(my!==lookSeq)return;
+    const stn=AR.s[look.st];let head,meta,body;
+    const th=`<thead><tr><th rowspan="2">Level</th><th class="grp" colspan="2">Now, July 2026 – June 2027</th><th class="grp" colspan="4">From Feb 9, 2027 (estimate)</th></tr><tr><th>Hourly</th><th>Yearly</th><th>Percentile</th><th>Hourly</th><th>Yearly</th><th>Change</th></tr></thead>`;
+    if(look.by==='area'&&look.pl==='*'){
+      const ids=stAreas(look.st).filter(i=>W[i]&&W[i][0]>0);
+      head=`${title} (${soc}), ${stn}, every wage area`;meta=`${ids.length} wage area${ids.length===1?'':'s'} · median area, with the lowest to highest beneath`;
+      if(!ids.length){lres.innerHTML=`<h3>${esc(head)}</h3><p>OFLC's file has no wage for this occupation in ${esc(stn)}.</p>`;return}
+      const st=v=>{v.sort((a,b)=>a-b);const n=v.length;return [v[0],(v[(n-1)>>1]+v[n>>1])/2,v[n-1]]};
+      const cur=[0,1,2,3,4].map(li=>st(ids.map(i=>W[i][li]))),nw=[0,1,2,3].map(li=>st(ids.map(i=>pred27(W[i][0],W[i][3])[li])));
+      const cell=(t,f)=>`<td>${f(t[1])}<small>${f(t[0])} – ${f(t[2])}</small></td>`;
+      body=[0,1,2,3].map(i=>`<tr class="${i===lvl?'on':''}"><td>Level ${i+1}<small>${LVN[i]}, ${PNOW[i]} pct</small></td>${cell(cur[i],HR)}${cell(cur[i],YR)}<td>${PNEW[i]}</td>${cell(nw[i],HR)}${cell(nw[i],YR)}<td>${dK(Math.round(nw[i][1]*2.08),Math.round(cur[i][1]*2.08))}</td></tr>`).join('')+
+        `<tr><td>Mean<small>OEWS average, used for H-2B</small></td>${cell(cur[4],HR)}${cell(cur[4],YR)}<td colspan="4"></td></tr>`;
+    }else{
+      let ai,sub;
+      if(look.by==='county'){const c=(AR.c[look.st]||[]).find(x=>x[0]===look.pl);ai=c?c[1]:-1;sub=c?`${c[0]}, ${stn} · in the ${AR.a[ai][1]} wage area`:''}
+      else{ai=AR.a.findIndex(a=>a[0]===look.pl);sub=ai>=0?`${/nonmetropolitan/i.test(AR.a[ai][1])?'Nonmetro':'Metro'} wage area · OFLC area code ${AR.a[ai][0]}`:''}
+      if(ai<0){lres.innerHTML='<p>Pick a wage area or county above.</p>';return}
+      head=`${title} (${soc}), ${AR.a[ai][1]}`;meta=sub;const w=W[ai];
+      if(!w||!(w[0]>0)){lres.innerHTML=`<h3>${esc(head)}</h3><div class="meta">${esc(meta)}</div><p>OFLC's file has no wage for this occupation in this area.</p>`;return}
+      const q=pred27(w[0],w[3]);
+      body=[0,1,2,3].map(i=>`<tr class="${i===lvl?'on':''}"><td>Level ${i+1}<small>${LVN[i]}, ${PNOW[i]} pct</small></td><td>${HR(w[i])}</td><td>${YR(w[i])}</td><td>${PNEW[i]}</td><td>${HR(q[i])}</td><td>${YR(q[i])}</td><td>${dK(Math.round(q[i]*2.08),Math.round(w[i]*2.08))}</td></tr>`).join('')+
+        (w[4]>0?`<tr><td>Mean<small>OEWS average, used for H-2B</small></td><td>${HR(w[4])}</td><td>${YR(w[4])}</td><td colspan="4"></td></tr>`:'');
+    }
+    const onMap=D.occs.includes(soc)&&ST[look.st];
+    lres.innerHTML=`<h3>${esc(head)}</h3><div class="meta">${esc(meta)}</div><div class="scroll"><table class="ctab">${th}<tbody>${body}</tbody></table></div>
+<div class="acts"><button class="btn" type="button" id="lcopy">Copy link to this lookup</button>${onMap?`<button class="btn ghost" type="button" id="lmap">Show ${esc(stn)} on the map</button>`:''}${onMap&&look.by==='county'&&CO[look.st]&&CO[look.st][look.pl.replace(/ (County|Parish)$/,'')]!=null?`<button class="btn ghost" type="button" id="lcmp">Add county to comparison</button>`:''}</div>
+<p class="fine">Hourly rates are OFLC's for this wage year; yearly is the hourly rate × 2,080. The Feb 2027 figures are this page's estimate from today's OEWS data, read at the new percentiles; OFLC has not published that table yet (<a href="#rule">how it is worked out</a>). For a filing, check the exact figure on the <a href="https://flag.dol.gov/wage-data/wage-search">OFLC Wage Search</a>.</p>`;
+    document.getElementById('lcopy').addEventListener('click',e=>{const b=e.currentTarget,u=lookLink();history.replaceState(null,'',u);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent='Link copied'},()=>{b.textContent='Link is in the address bar'})});
+    const lm=document.getElementById('lmap');if(lm)lm.addEventListener('click',()=>{sel=look.st;save();renderPanel();paint();document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})});
+    const lc=document.getElementById('lcmp');if(lc)lc.addEventListener('click',()=>{const k=look.st+':'+look.pl.replace(/ (County|Parish)$/,'');if(!cmp.includes(k))toggleCmp(k);document.getElementById('compare').scrollIntoView({behavior:'smooth'})});
+  }).catch(()=>{if(my===lookSeq)lres.innerHTML='<p>The wage file for this occupation could not load. Check your connection and reload the page.</p>'});
+};
+lst.addEventListener('change',()=>{look.st=lst.value;look.pl='';save();renderLookup()});
+lby.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look.by=b.dataset.b;look.pl='';save();renderLookup()});
+lpl.addEventListener('change',()=>{look.pl=lpl.value;save();renderLookup()});
+// link parameters: ?occ=15-1252&st=WA&area=42660 (or &county=King County) &view=p27 &lvl=1-4
+const QP=new URLSearchParams(location.search);
+if(QP.get('st'))look={st:QP.get('st').toUpperCase(),by:QP.has('county')?'county':'area',pl:QP.get('county')||QP.get('area')||''};
+if(QP.get('view')==='p27')view='p27';
+if(/^[1-4]$/.test(QP.get('lvl')||''))lvl=+QP.get('lvl')-1;
+if(/^\d\d-\d{4}$/.test(QP.get('occ')||'')){if(OCC[QP.get('occ')])occ=QP.get('occ');else pendOcc=QP.get('occ')}
+Promise.all([getJSON('data/areas.json'),getJSON('data/occupations.json')]).then(([A,O])=>{
+  AR.a=A.a;AR.s=A.s;AR.c=A.c;OL.push(...O);buildCmap();
+  document.querySelectorAll('.ocount').forEach(e=>e.textContent=OL.length);
+  document.getElementById('olist').innerHTML=OL.map(([s,t])=>`<option value="${esc(t)} (${s})"></option>`).join('');
+  lst.innerHTML=Object.keys(AR.s).sort((a,b)=>AR.s[a].localeCompare(AR.s[b])).map(s=>`<option value="${s}">${esc(AR.s[s])}</option>`).join('');
+  if(pendOcc){const p=pendOcc;pendOcc=null;pickOcc(p)}
+  renderLookup();
+  if(location.hash==='#lookup')document.getElementById('lookup').scrollIntoView();
+}).catch(()=>{lres.innerHTML='<p>The full wage file could not load, so the exact lookup and the search are not available. The map and charts above still work for the ten featured occupations.</p>';osr.disabled=true});
 render();
 }
 </script>
