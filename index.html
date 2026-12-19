@@ -481,7 +481,7 @@ const QP=new URLSearchParams(location.search);
 if(QP.get('st'))look={st:QP.get('st').toUpperCase(),by:QP.has('county')?'county':'area',pl:QP.get('county')||QP.get('area')||''};
 if(QP.get('view')==='p27')view='p27';
 if(/^[1-4]$/.test(QP.get('lvl')||''))lvl=+QP.get('lvl')-1;
-if(/^\d\d-\d{4}$/.test(QP.get('occ')||'')){if(OCC[QP.get('occ')])occ=QP.get('occ');else pendOcc=QP.get('occ')}
+if(/^\d\d-\d{4}$/.test(QP.get('occ')||'')){if(OCC[QP.get('occ')]){occ=QP.get('occ');pendOcc=null}else pendOcc=QP.get('occ')}
 Promise.all([getJSON('data/areas.json'),getJSON('data/occupations.json')]).then(([A,O])=>{
   AR.a=A.a;AR.s=A.s;AR.c=A.c;OL.push(...O);buildCmap();
   document.querySelectorAll('.ocount').forEach(e=>e.textContent=OL.length);
