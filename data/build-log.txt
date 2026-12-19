@@ -1,0 +1,7 @@
+zip files: ['EDC_Export.csv', 'FINAL-OEWS-Technical-Release-Notes-for-July-2026-Wage-Year.pdf', 'Geography.csv', 'oes_soc_occs.csv', 'Wage Year 2026-27 Appendix A, Job Zone, and Education.xlsx', 'xwalk_plus.csv', 'Wage Year 2026-27 ACWIA Crosswalks as of July 2026.xlsx', 'ALC_Export.csv']
+Geography columns: ['Area', 'AreaName', 'StateAb', 'State', 'CountyTownName'] rows: 3275
+ALC_Export columns: ['Area', 'SocCode', 'GeoLvl', 'Level1', 'Level2', 'Level3', 'Level4', 'Average', 'Label'] rows: 449440
+Occupation columns: ['soccode', 'Title', 'Description'] rows: 848
+areas: 530 states: 54 occupations with wages: 846 skipped rows: 0
+occupations without a title: 0 []
+check 15-1252 Seattle-Tacoma-Bellevue, WA [53.66, 68.8, 83.94, 99.08, 84.09]
