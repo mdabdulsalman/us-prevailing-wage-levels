@@ -94,16 +94,22 @@ if occ_n:
         if s and r[o_t].strip():
             titles.setdefault(s, r[o_t].strip())
 
+def clean(v):
+    # the OFLC file carries a stray control byte in "Mayaguez"
+    return v.strip().replace("\x81u", "\u00fc").replace("\x81", "")
+
+
 # areas
 area_name, states, counties = {}, {}, {}
 for r in geo:
     code = r[g_area].strip()
     if not code:
         continue
-    area_name.setdefault(code, r[g_name].strip())
+    area_name.setdefault(code, clean(r[g_name]))
     st = r[g_st].strip()
-    states.setdefault(st, r[g_stn].strip())
-    counties.setdefault(st, {})[r[g_cty].strip()] = code
+    stn = clean(r[g_stn])
+    states.setdefault(st, stn.title() if stn.isupper() else stn)
+    counties.setdefault(st, {})[clean(r[g_cty])] = code
 codes = sorted(area_name, key=lambda c: area_name[c])
 idx = {c: i for i, c in enumerate(codes)}
 
